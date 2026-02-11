@@ -1,0 +1,694 @@
+/* ==========================================================================
+   BULAN - Plan & Budget
+   Base & reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+  color: #e5e7eb;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ==========================================================================
+   App container (phone frame)
+   ========================================================================== */
+
+.phone {
+  width: 390px;
+  max-width: 100%;
+  height: 780px;
+  max-height: 100vh;
+  background: #020617;
+  border-radius: 32px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.9);
+  padding: 16px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.phone-notch {
+  width: 40%;
+  height: 18px;
+  background: #020617;
+  border-radius: 0 0 16px 16px;
+  margin: 0 auto 10px;
+  border: 1px solid rgba(15, 23, 42, 0.8);
+  border-top: none;
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 2px 4px;
+}
+
+/* Scrollbar'ı gizle (hem masaüstü hem mobilde) */
+.scroll {
+  scrollbar-width: none; /* Firefox */
+}
+
+.scroll::-webkit-scrollbar {
+  display: none; /* Chrome, Edge, Safari */
+}
+
+/* ==========================================================================
+   Header & navigation
+   ========================================================================== */
+
+.header {
+  padding: 4px 4px 8px;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.date-text {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.menu-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #111827;
+  background: #020617;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.menu-icon {
+  width: 16px;
+  height: 12px;
+  position: relative;
+}
+
+.menu-icon-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+
+.menu-icon-line:nth-child(1) { top: 0; }
+.menu-icon-line:nth-child(2) { top: 5px; }
+.menu-icon-line:nth-child(3) { top: 10px; }
+
+.menu-dropdown {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  width: 160px;
+  background: #020617;
+  border-radius: 16px;
+  border: 1px solid #111827;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.85);
+  padding: 6px;
+  z-index: 5;
+}
+
+.menu-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: #e5e7eb;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.menu-item.active {
+  background: linear-gradient(135deg, #4f46e5, #22c55e);
+  color: #f9fafb;
+}
+
+/* ==========================================================================
+   Cards & content
+   ========================================================================== */
+
+.card {
+  background: #020617;
+  border-radius: 18px;
+  padding: 14px 14px 16px;
+  margin-bottom: 10px;
+  border: 1px solid #111827;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-title--small {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.card-subtitle {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-bottom: 10px;
+}
+
+.section-divider {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid #111827;
+}
+
+.section-divider--spaced {
+  margin-top: 12px;
+}
+
+.footer-note {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.footer-note--spaced {
+  margin-bottom: 12px;
+}
+
+.footer-note--tight {
+  margin-bottom: 6px;
+}
+
+.empty-state {
+  font-size: 13px;
+  color: #6b7280;
+  padding: 8px 4px 0;
+}
+
+.chip-button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.6);
+  background: radial-gradient(circle at top left, #1d4ed8, #020617);
+  font-size: 11px;
+  color: #dbeafe;
+  cursor: pointer;
+}
+
+.chip-button:hover {
+  filter: brightness(1.08);
+}
+
+/* ==========================================================================
+   Forms
+   ========================================================================== */
+
+.form-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.form-row--tight {
+  margin-top: 2px;
+  margin-bottom: 6px;
+}
+
+.form-group {
+  flex: 1;
+}
+
+.label {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-bottom: 3px;
+}
+
+.input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #1f2937;
+  background: #020617;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: #e5e7eb;
+  outline: none;
+}
+
+.input::placeholder {
+  color: #4b5563;
+}
+
+.input--select {
+  padding-right: 28px;
+}
+
+.input--select-wide {
+  padding-right: 32px;
+}
+
+/* Payment method tabs */
+.payment-method-row {
+  display: inline-flex;
+  gap: 6px;
+  margin: 6px 0 10px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid #111827;
+  background: #020617;
+}
+
+.payment-method-button {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  background: transparent;
+  color: #9ca3af;
+}
+
+.payment-method-button.active {
+  background: linear-gradient(135deg, #4f46e5, #22c55e);
+  color: #f9fafb;
+  font-weight: 600;
+}
+
+.card-select-group {
+  display: none;
+  margin-top: -2px;
+}
+
+.card-select-group.is-visible {
+  display: flex;
+}
+
+/* Buttons */
+.primary-button {
+  margin-top: 4px;
+  width: 100%;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #22c55e, #4ade80);
+  border: none;
+  padding: 9px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #022c22;
+  cursor: pointer;
+}
+
+.primary-button:hover {
+  filter: brightness(1.05);
+}
+
+.btn-logout {
+  margin-top: 16px;
+  width: 100%;
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #fef2f2;
+}
+
+/* ==========================================================================
+   Summary section
+   ========================================================================== */
+
+.summary-row {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+
+.summary-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid #111827;
+  background: #020617;
+  margin-bottom: 8px;
+}
+
+.summary-tab-button {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  background: transparent;
+  color: #9ca3af;
+}
+
+.summary-tab-button.active {
+  background: linear-gradient(135deg, #4f46e5, #22c55e);
+  color: #f9fafb;
+  font-weight: 600;
+}
+
+.summary-item {
+  flex: 1;
+  border-radius: 12px;
+  border: 1px solid #111827;
+  background: #020617;
+  padding: 8px 9px;
+}
+
+.summary-label {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-bottom: 3px;
+}
+
+.summary-value {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   List items (categories, cards) with actions
+   ========================================================================== */
+
+.list-plain {
+  list-style: none;
+  padding: 4px 0 8px;
+  font-size: 13px;
+}
+
+.list-plain--top {
+  padding: 4px 0 0;
+}
+
+.list-plain--expenses {
+  padding: 8px 0 0;
+}
+
+.last-expenses-header {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #111827;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.last-expenses-title {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.last-expenses-toggle {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid #111827;
+  background: #020617;
+  color: #e5e7eb;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.last-expenses-toggle:hover {
+  background: #111827;
+}
+
+.last-expenses-panel {
+  margin-top: 4px;
+  max-height: 120px;
+  overflow-y: auto;
+  transition: max-height 0.22s ease, opacity 0.22s ease;
+}
+
+.last-expenses-panel.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.list-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 4px 0;
+}
+
+.list-item-row span {
+  flex: 1;
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+.list-item-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.list-item-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  background: #1f2937;
+  color: #9ca3af;
+}
+
+.list-item-btn:hover {
+  color: #e5e7eb;
+}
+
+.list-item-btn.delete:hover {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+/* Suggestion list (e.g. autocomplete) */
+.input-wrapper {
+  position: relative;
+}
+
+.suggestion-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #020617;
+  border-radius: 10px;
+  border: 1px solid #111827;
+  max-height: 160px;
+  overflow-y: auto;
+  z-index: 4;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.85);
+}
+
+.suggestion-item {
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.suggestion-item:hover {
+  background: #0f172a;
+}
+
+/* ==========================================================================
+   Login screen
+   ========================================================================== */
+
+.login-wrapper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top, #020617 0, #000 70%);
+  z-index: 10;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 16px;
+  background: rgba(15, 23, 42, 0.96);
+  border-radius: 24px;
+  padding: 20px 18px 18px;
+  border: 1px solid rgba(30, 64, 175, 0.5);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.9);
+}
+
+.login-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.login-subtitle {
+  font-size: 13px;
+  color: #9ca3af;
+  margin-bottom: 16px;
+}
+
+.login-row {
+  margin-bottom: 10px;
+}
+
+.login-label {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-bottom: 4px;
+}
+
+.login-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #1f2937;
+  background: #020617;
+  padding: 9px 11px;
+  font-size: 13px;
+  color: #e5e7eb;
+  outline: none;
+}
+
+.login-input::placeholder {
+  color: #4b5563;
+}
+
+.login-button {
+  width: 100%;
+  margin-top: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f9fafb;
+  background: linear-gradient(135deg, #4f46e5, #22c55e);
+  cursor: pointer;
+}
+
+.login-meta {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+
+/* View panels (Ana sayfa, Harcamalarım, Hesap) */
+.view {
+  display: none;
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.view.is-visible {
+  display: block;
+  animation: view-fade-slide-in 0.25s ease-out;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@keyframes view-fade-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.plan-item {
+  margin-bottom: 4px;
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+.list-item-row .amount {
+  color: #9ca3af;
+  flex: 0 0 auto;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.subtitle-inline {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   Mobile: full screen (no phone frame)
+   ========================================================================== */
+
+@media (max-width: 600px) {
+  body {
+    align-items: stretch;
+    justify-content: flex-start;
+    background: #020617;
+  }
+
+  .phone {
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 8px 12px 16px;
+  }
+
+  .phone-notch {
+    display: none;
+  }
+}

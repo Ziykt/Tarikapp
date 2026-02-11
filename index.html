@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Plan & Budget - Prototip</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Login ekranı -->
+    <div id="login-screen" class="login-wrapper">
+      <div class="login-card">
+        <div class="login-title">Plan &amp; Budget</div>
+        <div class="login-subtitle">
+          Günlük planlarını ve harcamalarını tek yerden takip et.
+        </div>
+        <div class="login-row">
+          <div class="login-label">Kullanıcı adı</div>
+          <input
+            id="login-username"
+            class="login-input"
+            type="text"
+            placeholder="admin"
+          />
+        </div>
+        <div class="login-row">
+          <div class="login-label">Şifre</div>
+          <input
+            id="login-password"
+            class="login-input"
+            type="password"
+            placeholder="admin"
+          />
+        </div>
+        <button id="login-button" class="login-button">Giriş Yap</button>
+        <div class="login-meta">
+          Demo hesap için kullanıcı adı: <strong>admin</strong>, şifre:
+          <strong>admin</strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- Asıl uygulama -->
+    <div id="app-root" class="phone hidden">
+      <div class="phone-notch"></div>
+      <div class="screen">
+        <header class="header">
+          <div class="header-row">
+            <div>
+              <div class="app-name">BULAN</div>
+              <div class="date-text">2 Şubat 2026 • Pazartesi</div>
+            </div>
+            <button id="menu-toggle" class="menu-button" aria-label="Menü">
+              <div class="menu-icon">
+                <span class="menu-icon-line"></span>
+                <span class="menu-icon-line"></span>
+                <span class="menu-icon-line"></span>
+              </div>
+            </button>
+          </div>
+          <div id="menu-dropdown" class="menu-dropdown hidden">
+            <button class="menu-item active" data-view-target="home">
+              Ana sayfa
+            </button>
+            <button class="menu-item" data-view-target="expenses">
+              Harcamalarım
+            </button>
+            <button class="menu-item" data-view-target="account">Hesap</button>
+          </div>
+        </header>
+
+        <main class="scroll">
+          <!-- ANA SAYFA GÖRÜNÜMÜ -->
+          <section id="view-home" class="view is-visible" data-view="home">
+            <!-- Günlük Plan Kartı -->
+            <section class="card">
+              <div class="card-header">
+                <div class="card-title">Günlük Planın</div>
+                <button class="chip-button" id="add-plan-btn">Plan ekle</button>
+              </div>
+              <div class="card-subtitle">Bugün neler yapacaksın?</div>
+              <div class="empty-state" id="plan-empty">Henüz plan eklenmedi.</div>
+              <ul id="plan-list" class="list-plain list-plain--top"></ul>
+            </section>
+
+            <!-- Harcama Ekle Kartı -->
+            <section class="card">
+              <div class="card-title">Harcama Ekle</div>
+              <div class="card-subtitle">
+                Hızlıca tutar ve kategori gir, sonra detaylandırırız.
+              </div>
+
+              <div class="card-subtitle subtitle-inline">Ödeme yöntemi</div>
+              <div class="payment-method-row">
+                <button
+                  type="button"
+                  class="payment-method-button active"
+                  data-method="cash"
+                  id="payment-method-cash"
+                >
+                  Nakit
+                </button>
+                <button
+                  type="button"
+                  class="payment-method-button"
+                  data-method="card"
+                  id="payment-method-card"
+                >
+                  Kart
+                </button>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <div class="label">Tutar (₺)</div>
+                  <input
+                    class="input"
+                    id="amount-input"
+                    type="text"
+                    placeholder="0,00"
+                    inputmode="decimal"
+                  />
+                </div>
+                <div class="form-group">
+                  <div class="label">Kategori</div>
+                  <select id="category-select" class="input input--select">
+                    <option value="">Kategori seçin</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row card-select-group" id="card-select-group">
+                <div class="form-group">
+                  <div class="label">Kart</div>
+                  <select id="card-select" class="input input--select-wide">
+                    <option value="">Kart seç</option>
+                  </select>
+                </div>
+              </div>
+
+              <button class="primary-button" id="save-expense-btn">
+                Harcama Kaydet
+              </button>
+
+          <div class="last-expenses-header">
+            <div class="last-expenses-title">Son 10 harcama</div>
+            <button
+              type="button"
+              id="toggle-last-expenses"
+              class="last-expenses-toggle"
+              aria-label="Son 10 harcamayı göster/gizle"
+              aria-expanded="true"
+            >
+              −
+            </button>
+          </div>
+          <div id="last-expenses-panel" class="last-expenses-panel">
+            <ul id="expense-list" class="list-plain list-plain--expenses"></ul>
+          </div>
+            </section>
+
+            <!-- Özet Kartı (Günlük / Haftalık / Aylık) -->
+            <section class="card">
+              <div class="card-header">
+                <div class="card-title">Özet</div>
+                <div class="summary-tabs">
+                  <button
+                    class="summary-tab-button active"
+                    data-summary="daily"
+                    id="tab-summary-daily"
+                  >
+                    Bugün
+                  </button>
+                  <button
+                    class="summary-tab-button"
+                    data-summary="weekly"
+                    id="tab-summary-weekly"
+                  >
+                    Haftalık
+                  </button>
+                  <button
+                    class="summary-tab-button"
+                    data-summary="monthly"
+                    id="tab-summary-monthly"
+                  >
+                    Aylık
+                  </button>
+                </div>
+              </div>
+              <div class="summary-row">
+                <div class="summary-item">
+                  <div class="summary-label" id="summary-total-label">
+                    Toplam Harcama
+                  </div>
+                  <div class="summary-value" id="total-expense">₺0,00</div>
+                </div>
+                <div class="summary-item">
+                  <div class="summary-label" id="summary-budget-label">
+                    Günlük Bütçe
+                  </div>
+                  <div class="summary-value" id="daily-budget">₺0,00</div>
+                </div>
+              </div>
+              <div class="footer-note">
+                Şimdilik sadece günlük toplamı gösteriyoruz; sonraki adımda
+                haftalık ve aylık istatistikleri de hesaplayacağız.
+              </div>
+            </section>
+          </section>
+
+          <!-- HARCAMALARIM GÖRÜNÜMÜ -->
+          <section id="view-expenses" class="view" data-view="expenses">
+            <section class="card">
+              <div class="card-title">Harcamalarım</div>
+              <div class="card-subtitle">
+                Bugüne kadar eklediğin harcamaların listesi.
+              </div>
+              <ul id="expense-list-full" class="list-plain list-plain--top"></ul>
+            </section>
+          </section>
+
+          <!-- HESAP GÖRÜNÜMÜ + KATEGORİLER -->
+          <section id="view-account" class="view" data-view="account">
+            <section class="card">
+              <div class="card-title">Hesap</div>
+              <div class="card-subtitle">
+                Şimdilik sadece demo admin hesabı var. Sonraki adımda profil
+                ayarları, tema, para birimi vb. buraya gelecek.
+              </div>
+              <div class="footer-note footer-note--spaced">
+                Giriş yaptığın kullanıcı: <strong>admin</strong>
+              </div>
+
+              <!-- Kategoriler kutusu -->
+              <div class="section-divider">
+                <div class="card-title card-title--small">Kategoriler</div>
+                <div class="footer-note footer-note--tight">
+                  Mevcut kategorilerin aşağıda listelenir. Yeni kategori
+                  ekleyebilirsin.
+                </div>
+
+                <!-- Kayıtlı kategoriler önce -->
+                <ul id="category-list" class="list-plain"></ul>
+
+                <!-- Yeni kategori ekleme alanı -->
+                <div class="form-row form-row--tight">
+                  <div class="form-group">
+                    <div class="label">Yeni kategori adı</div>
+                    <input
+                      id="category-name-input"
+                      class="input"
+                      type="text"
+                      placeholder="Örn: Market, Ulaşım..."
+                    />
+                  </div>
+                </div>
+                <button id="save-category-btn" class="primary-button">
+                  Kategori Ekle
+                </button>
+              </div>
+
+              <!-- Kartlar kutusu -->
+              <div class="section-divider section-divider--spaced">
+                <div class="card-title card-title--small">Kartlar</div>
+                <div class="footer-note footer-note--tight">
+                  Harcamada kartla ödeme seçtiğinde bu listeden kart seçebilirsin.
+                </div>
+
+                <ul id="card-list" class="list-plain"></ul>
+
+                <div class="form-row form-row--tight">
+                  <div class="form-group">
+                    <div class="label">Yeni kart adı</div>
+                    <input
+                      id="card-name-input"
+                      class="input"
+                      type="text"
+                      placeholder="Örn: Maaş Kartı, Kredi Kartı..."
+                    />
+                  </div>
+                </div>
+                <button id="save-card-btn" class="primary-button">
+                  Kart Ekle
+                </button>
+              </div>
+            </section>
+
+            <!-- Çıkış butonu: ekranın en altına yakın, kartın altında -->
+            <button id="logout-button" class="primary-button btn-logout">
+              Hesaptan çıkış yap
+            </button>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      // Login
+      const loginScreen = document.getElementById("login-screen");
+      const appRoot = document.getElementById("app-root");
+      const loginButton = document.getElementById("login-button");
+      const loginUsername = document.getElementById("login-username");
+      const loginPassword = document.getElementById("login-password");
+
+      const API_BASE = "http://localhost:4000";
+      const AUTH_TOKEN_KEY = "planbudget_auth_token";
+
+      function getAuthToken() {
+        return localStorage.getItem(AUTH_TOKEN_KEY);
+      }
+
+      function setAuthToken(token) {
+        localStorage.setItem(AUTH_TOKEN_KEY, token);
+      }
+
+      function clearAuthToken() {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+      }
+
+      function completeLogin() {
+        loginScreen.classList.add("hidden");
+        appRoot.classList.remove("hidden");
+      }
+
+      // Basit state (+ localStorage'dan okuma)
+      const defaultState = {
+        plans: [],
+        expenses: [],
+        categories: ["Market", "Ulaşım"],
+        savedCards: ["Nakit", "Kredi Kartı"],
+        dailyBudget: 0,
+      };
+
+      let appState = { ...defaultState };
+
+      const { plans, expenses, categories, savedCards } = appState;
+      let { dailyBudget } = appState;
+
+      const planBtn = document.getElementById("add-plan-btn");
+      const planEmpty = document.getElementById("plan-empty");
+      const planList = document.getElementById("plan-list");
+
+      const amountInput = document.getElementById("amount-input");
+      const categorySelect = document.getElementById("category-select");
+      const saveExpenseBtn = document.getElementById("save-expense-btn");
+      const expenseList = document.getElementById("expense-list");
+
+      const totalExpenseEl = document.getElementById("total-expense");
+      const dailyBudgetEl = document.getElementById("daily-budget");
+
+      // Menü + görünümler
+      const menuToggle = document.getElementById("menu-toggle");
+      const menuDropdown = document.getElementById("menu-dropdown");
+      const menuItems = document.querySelectorAll(".menu-item");
+      const views = document.querySelectorAll("[data-view]");
+
+      // Özet sekmeleri
+      const summaryTabs = document.querySelectorAll(".summary-tab-button");
+      const summaryTotalLabel = document.getElementById("summary-total-label");
+      const summaryBudgetLabel = document.getElementById(
+        "summary-budget-label"
+      );
+
+      // Kategoriler ve kartlar
+      const categoryNameInput = document.getElementById("category-name-input");
+      const saveCategoryBtn = document.getElementById("save-category-btn");
+      const categoryList = document.getElementById("category-list");
+      const logoutButton = document.getElementById("logout-button");
+      const paymentMethodButtons = document.querySelectorAll(
+        ".payment-method-button"
+      );
+      const cardSelectGroup = document.getElementById("card-select-group");
+      const cardSelect = document.getElementById("card-select");
+      const cardList = document.getElementById("card-list");
+      const cardNameInput = document.getElementById("card-name-input");
+      const saveCardBtn = document.getElementById("save-card-btn");
+      const lastExpensesPanel = document.getElementById("last-expenses-panel");
+      const toggleLastExpensesBtn = document.getElementById(
+        "toggle-last-expenses"
+      );
+
+      let paymentMethod = "cash"; // 'cash' | 'card'
+
+      function persistState() {
+        const dataToSave = {
+          plans,
+          expenses,
+          categories,
+          savedCards,
+          dailyBudget,
+        };
+
+        const token = getAuthToken();
+        if (!token) return;
+
+        fetch(API_BASE + "/state", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+          },
+          body: JSON.stringify({ state: dataToSave }),
+        }).catch((e) => {
+          console.warn("State sunucuya kaydedilemedi:", e);
+        });
+      }
+
+      function formatCurrency(value) {
+        return new Intl.NumberFormat("tr-TR", {
+          style: "currency",
+          currency: "TRY",
+          minimumFractionDigits: 2,
+        }).format(value || 0);
+      }
+
+      function renderPlans() {
+        planList.innerHTML = "";
+        if (plans.length === 0) {
+          planEmpty.classList.remove("hidden");
+          return;
+        }
+        planEmpty.classList.add("hidden");
+        plans.forEach((text) => {
+          const li = document.createElement("li");
+          li.className = "plan-item";
+          li.textContent = "• " + text;
+          planList.appendChild(li);
+        });
+      }
+
+      function renderExpenses() {
+        expenseList.innerHTML = "";
+        const expenseListFull = document.getElementById("expense-list-full");
+        if (expenseListFull) {
+          expenseListFull.innerHTML = "";
+        }
+        let total = 0;
+        const recentExpenses = expenses.slice(-10);
+        recentExpenses.forEach((exp) => {
+          total += exp.amount;
+          const li = document.createElement("li");
+          li.className = "list-item-row";
+
+          const leftParts = [exp.category];
+          if (exp.paymentMethod === "cash") {
+            leftParts.push("(Nakit)");
+          } else if (exp.paymentMethod === "card") {
+            leftParts.push(`(Kart: ${exp.card || "Belirtilmedi"})`);
+          }
+
+          li.innerHTML = `
+            <span>${leftParts.join(" ")}</span>
+            <span class="amount">${formatCurrency(exp.amount)}</span>
+          `;
+          expenseList.appendChild(li);
+
+          if (expenseListFull) {
+            const liFull = li.cloneNode(true);
+            expenseListFull.appendChild(liFull);
+          }
+        });
+        if (recentExpenses.length === 0) {
+          const liEmpty = document.createElement("li");
+          liEmpty.className = "empty-state";
+          liEmpty.textContent = "Henüz harcama eklenmedi.";
+          expenseList.appendChild(liEmpty);
+        }
+        totalExpenseEl.textContent = formatCurrency(total);
+      }
+
+      function renderCategories() {
+        if (!categoryList) return;
+        categoryList.innerHTML = "";
+        if (categories.length === 0) {
+          const li = document.createElement("li");
+          li.className = "empty-state";
+          li.textContent =
+            "Henüz kategori oluşturulmadı. Yukarıdan yeni kategori ekleyebilirsin.";
+          categoryList.appendChild(li);
+          return;
+        }
+
+        categories.forEach((name, index) => {
+          const li = document.createElement("li");
+          li.className = "list-item-row";
+          li.innerHTML = `
+            <span>• ${name}</span>
+            <div class="list-item-actions">
+              <button type="button" class="list-item-btn edit-category" data-index="${index}">Düzenle</button>
+              <button type="button" class="list-item-btn delete delete-category" data-index="${index}">Sil</button>
+            </div>
+          `;
+          categoryList.appendChild(li);
+        });
+
+        categoryList.querySelectorAll(".edit-category").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.getAttribute("data-index"), 10);
+            const oldName = categories[i];
+              const newName = prompt("Yeni kategori adı:", oldName);
+              if (newName == null || !newName.trim()) return;
+              const trimmed = newName.trim();
+              if (trimmed !== oldName) {
+                categories[i] = trimmed;
+                expenses.forEach((e) => {
+                  if (e.category === oldName) e.category = trimmed;
+                });
+                renderCategories();
+                renderCategorySelect();
+                renderExpenses();
+                persistState();
+              }
+          });
+        });
+        categoryList.querySelectorAll(".delete-category").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.getAttribute("data-index"), 10);
+            if (!confirm(`"${categories[i]}" kategorisini silmek istediğinize emin misiniz?`)) return;
+            categories.splice(i, 1);
+            renderCategories();
+            renderCategorySelect();
+            persistState();
+          });
+        });
+        renderCategorySelect();
+      }
+
+      planBtn?.addEventListener("click", () => {
+        const value = prompt("Bugün için planın ne?");
+        if (!value || !value.trim()) return;
+        plans.push(value.trim());
+        renderPlans();
+        persistState();
+      });
+
+      saveExpenseBtn?.addEventListener("click", () => {
+        const rawAmount = (amountInput.value || "").replace(",", ".").trim();
+        const amount = parseFloat(rawAmount);
+        const categoryValue = categorySelect?.value || "";
+        const method = paymentMethod;
+        const cardValue = cardSelect?.value || "";
+
+        if (isNaN(amount) || amount <= 0) {
+          alert("Lütfen geçerli bir tutar gir.");
+          return;
+        }
+        if (categoryValue === "" || categoryValue === "__add__") {
+          alert("Lütfen bir kategori seçin. Kategori yoksa Hesap sayfasından ekleyin.");
+          return;
+        }
+        if (method === "card" && !cardValue) {
+          alert("Lütfen hangi kartla ödeme yaptığını seç.");
+          return;
+        }
+
+        expenses.push({
+          amount,
+          category: categoryValue,
+          paymentMethod: method,
+          card: method === "card" ? cardValue : "",
+        });
+        amountInput.value = "";
+        if (categorySelect) categorySelect.value = "";
+        renderExpenses();
+        persistState();
+      });
+
+      // Kategori ekleme
+      saveCategoryBtn?.addEventListener("click", () => {
+        const name = (categoryNameInput.value || "").trim();
+        if (!name) {
+          alert("Lütfen kategori adını gir.");
+          return;
+        }
+        if (!categories.includes(name)) {
+          categories.push(name);
+        }
+        categoryNameInput.value = "";
+        renderCategories();
+        renderCategorySelect();
+        persistState();
+      });
+
+      // Harcama formundaki kategori select: sadece seçim
+      function renderCategorySelect() {
+        if (!categorySelect) return;
+        categorySelect.innerHTML = "";
+        if (categories.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "__add__";
+          opt.textContent = "Kategori ekle";
+          categorySelect.appendChild(opt);
+        } else {
+          const optPlaceholder = document.createElement("option");
+          optPlaceholder.value = "";
+          optPlaceholder.textContent = "Kategori seçin";
+          categorySelect.appendChild(optPlaceholder);
+          categories.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            categorySelect.appendChild(opt);
+          });
+          const optAdd = document.createElement("option");
+          optAdd.value = "__add__";
+          optAdd.textContent = "+ Kategori ekle";
+          categorySelect.appendChild(optAdd);
+        }
+      }
+
+      categorySelect?.addEventListener("change", () => {
+        if (categorySelect.value === "__add__") {
+          menuItems.forEach((m) => {
+            m.classList.toggle("active", m.getAttribute("data-view-target") === "account");
+          });
+          views.forEach((view) => {
+            view.classList.toggle("is-visible", view.getAttribute("data-view") === "account");
+          });
+          categorySelect.value = categories.length ? "" : "__add__";
+        }
+      });
+
+      // Kart listesi: hem harcama formundaki select hem hesap sayfasındaki liste
+      function renderSavedCards() {
+        if (cardSelect) {
+          cardSelect.innerHTML = '<option value="">Kart seç</option>';
+          savedCards.forEach((name) => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            cardSelect.appendChild(opt);
+          });
+        }
+        if (cardList) {
+          cardList.innerHTML = "";
+          if (savedCards.length === 0) {
+            const li = document.createElement("li");
+            li.className = "empty-state";
+            li.textContent =
+              "Henüz kart eklenmedi. Aşağıdan yeni kart ekleyebilirsin.";
+            cardList.appendChild(li);
+            return;
+          }
+          savedCards.forEach((name, index) => {
+            const li = document.createElement("li");
+            li.className = "list-item-row";
+            li.innerHTML = `
+              <span>• ${name}</span>
+              <div class="list-item-actions">
+                <button type="button" class="list-item-btn edit-card" data-index="${index}">Düzenle</button>
+                <button type="button" class="list-item-btn delete delete-card" data-index="${index}">Sil</button>
+              </div>
+            `;
+            cardList.appendChild(li);
+          });
+          cardList.querySelectorAll(".edit-card").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const i = parseInt(btn.getAttribute("data-index"), 10);
+              const oldName = savedCards[i];
+              const newName = prompt("Yeni kart adı:", oldName);
+              if (newName == null || !newName.trim()) return;
+              const trimmed = newName.trim();
+              if (trimmed !== oldName) {
+                savedCards[i] = trimmed;
+                expenses.forEach((e) => {
+                  if (e.card === oldName) e.card = trimmed;
+                });
+                renderSavedCards();
+                renderExpenses();
+                persistState();
+              }
+            });
+          });
+          cardList.querySelectorAll(".delete-card").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const i = parseInt(btn.getAttribute("data-index"), 10);
+              if (!confirm(`"${savedCards[i]}" kartını silmek istediğinize emin misiniz?`)) return;
+              savedCards.splice(i, 1);
+              renderSavedCards();
+              persistState();
+            });
+          });
+        }
+      }
+
+      renderSavedCards();
+
+      // Kart ekleme (Hesap sayfası)
+      saveCardBtn?.addEventListener("click", () => {
+        const name = (cardNameInput.value || "").trim();
+        if (!name) {
+          alert("Lütfen kart adını gir.");
+          return;
+        }
+        if (!savedCards.includes(name)) {
+          savedCards.push(name);
+        }
+        cardNameInput.value = "";
+        renderSavedCards();
+        persistState();
+      });
+
+      // Ödeme yöntemi toggle
+      paymentMethodButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const method = btn.getAttribute("data-method");
+          if (!method) return;
+          paymentMethod = method;
+
+          paymentMethodButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          if (paymentMethod === "card") {
+            cardSelectGroup.classList.add("is-visible");
+          } else {
+            cardSelectGroup.classList.remove("is-visible");
+            if (cardSelect) cardSelect.value = "";
+          }
+        });
+      });
+
+      // Menü aç/kapa
+      menuToggle?.addEventListener("click", () => {
+        menuDropdown.classList.toggle("hidden");
+      });
+
+      // Menüden sayfa geçişi
+      menuItems.forEach((item) => {
+        item.addEventListener("click", () => {
+          const target = item.getAttribute("data-view-target");
+          if (!target) return;
+
+          // Menü highlight
+          menuItems.forEach((m) => m.classList.remove("active"));
+          item.classList.add("active");
+
+          // Görünümleri değiştir
+          views.forEach((view) => {
+            view.classList.toggle("is-visible", view.getAttribute("data-view") === target);
+          });
+
+          // Menüyü kapat
+          menuDropdown.classList.add("hidden");
+        });
+      });
+
+      // Özet sekmeleri (şimdilik sadece label değiştiriyor)
+      summaryTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const mode = tab.getAttribute("data-summary");
+          if (!mode) return;
+
+          summaryTabs.forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+
+          if (mode === "daily") {
+            summaryTotalLabel.textContent = "Toplam Harcama";
+            summaryBudgetLabel.textContent = "Günlük Bütçe";
+          } else if (mode === "weekly") {
+            summaryTotalLabel.textContent = "Haftalık Harcama";
+            summaryBudgetLabel.textContent = "Haftalık Bütçe";
+          } else if (mode === "monthly") {
+            summaryTotalLabel.textContent = "Aylık Harcama";
+            summaryBudgetLabel.textContent = "Aylık Bütçe";
+          }
+        });
+      });
+
+      function applyStateAndRender(state) {
+        appState = { ...defaultState, ...state };
+
+        plans.length = 0;
+        expenses.length = 0;
+        categories.length = 0;
+        savedCards.length = 0;
+
+        appState.plans.forEach((p) => plans.push(p));
+        appState.expenses.forEach((e) => expenses.push(e));
+        appState.categories.forEach((c) => categories.push(c));
+        appState.savedCards.forEach((c) => savedCards.push(c));
+        dailyBudget = appState.dailyBudget || 0;
+
+        renderPlans();
+        renderExpenses();
+        renderCategorySelect();
+        renderCategories();
+        renderSavedCards();
+        dailyBudgetEl.textContent = formatCurrency(dailyBudget);
+      }
+
+      // Hesaptan çıkış
+      logoutButton?.addEventListener("click", () => {
+        clearAuthToken();
+        // Basit çözüm: sayfayı yenile, login ekranı tekrar gelsin
+        window.location.reload();
+      });
+
+      function tryAutoLogin() {
+        const token = getAuthToken();
+        if (!token) {
+          appRoot.classList.add("hidden");
+          return;
+        }
+
+        fetch(API_BASE + "/state", {
+          method: "GET",
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error("State alınamadı");
+            return res.json();
+          })
+          .then((data) => {
+            applyStateAndRender(data.state || defaultState);
+            completeLogin();
+          })
+          .catch(() => {
+            clearAuthToken();
+            appRoot.classList.add("hidden");
+          });
+      }
+
+      loginButton?.addEventListener("click", () => {
+        const username = (loginUsername.value || "").trim();
+        const password = (loginPassword.value || "").trim();
+
+        if (!username || !password) {
+          alert("Lütfen kullanıcı adı ve şifreyi doldur.");
+          return;
+        }
+
+        fetch(API_BASE + "/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        })
+          .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
+          .then(({ ok, body }) => {
+            if (!ok) {
+              alert(body.error || "Giriş yapılamadı.");
+              return;
+            }
+            if (body.token) {
+              setAuthToken(body.token);
+            }
+            if (body.state) {
+              applyStateAndRender(body.state);
+            }
+            completeLogin();
+          })
+          .catch((e) => {
+            console.error(e);
+            alert("Sunucuya bağlanırken hata oluştu.");
+          });
+      });
+
+      // Sayfa açıldığında otomatik giriş denemesi
+      tryAutoLogin();
+
+      // Son 10 harcama paneli aç/kapa
+      toggleLastExpensesBtn?.addEventListener("click", () => {
+        if (!lastExpensesPanel) return;
+        const isCollapsed = lastExpensesPanel.classList.toggle("is-collapsed");
+        if (isCollapsed) {
+          toggleLastExpensesBtn.textContent = "+";
+          toggleLastExpensesBtn.setAttribute("aria-expanded", "false");
+        } else {
+          toggleLastExpensesBtn.textContent = "−";
+          toggleLastExpensesBtn.setAttribute("aria-expanded", "true");
+        }
+      });
+    </script>
+  </body>
+  </html>
+
